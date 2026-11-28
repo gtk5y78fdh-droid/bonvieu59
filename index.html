@@ -1,12 +1,387 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Mon Site</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>BONVIEU59 — Boutique</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    :root {
+      --bg-top: #d96b14;
+      --bg-mid: #4a2310;
+      --bg-bot: #0c1811;
+      --card: rgba(18, 33, 24, 0.92);
+      --card-inner: rgba(255, 168, 52, 0.08);
+      --text: #fff7e6;
+      --muted: #d6b88c;
+      --gold: #ffc82c;
+      --purple: #5b2c83;
+      --green: #22a856;
+      --border: rgba(255, 196, 61, 0.24);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(180deg, var(--bg-top) 0%, var(--bg-mid) 28%, var(--bg-bot) 65%, #070e0a 100%);
+      color: var(--text);
+      padding: 14px 14px 104px;
+    }
+
+    .hero {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 2px solid var(--gold);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      margin-bottom: 16px;
+      background: linear-gradient(135deg, #f38b1c 0%, #c84b11 55%, #194726 100%);
+    }
+
+    .hero-img {
+      width: 100%;
+      height: 175px;
+      object-fit: cover;
+      object-position: center 35%;
+      display: block;
+    }
+
+    .hero-overlay {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(12, 18, 14, 0.12) 0%, rgba(12, 18, 14, 0.78) 100%);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+      padding: 14px;
+    }
+
+    .brand-title {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      color: var(--gold);
+      text-shadow: 0 2px 0 var(--purple), 0 4px 12px rgba(0, 0, 0, 0.8);
+      line-height: 1.05;
+    }
+
+    .brand-sub {
+      font-size: 13px;
+      color: var(--text);
+      margin-top: 4px;
+      opacity: 0.92;
+    }
+
+    .section-label {
+      font-size: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.8px;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      margin-bottom: 16px;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .tabs::-webkit-scrollbar { display: none; }
+
+    .tab {
+      background: rgba(15, 28, 20, 0.85);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .tab.active {
+      background: var(--gold);
+      color: #1a1006;
+      border-color: var(--gold);
+      font-weight: 800;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      backdrop-filter: blur(8px);
+    }
+
+    .card-thumb {
+      font-size: 36px;
+      text-align: center;
+      padding: 16px 0;
+      background: var(--card-inner);
+      border: 1px solid rgba(255, 196, 61, 0.14);
+      border-radius: 12px;
+      margin-bottom: 10px;
+    }
+
+    .card-cat {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 3px;
+    }
+
+    .card h3 {
+      font-size: 15px;
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .card p {
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 10px;
+      line-height: 1.35;
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: auto;
+    }
+
+    .price {
+      font-weight: 800;
+      font-size: 15px;
+      color: var(--gold);
+    }
+
+    .btn-add {
+      background: var(--green);
+      color: #ffffff;
+      border: none;
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .qty-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .qty-btn {
+      background: rgba(255, 200, 44, 0.18);
+      border: 1px solid var(--gold);
+      color: var(--gold);
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .qty-val {
+      font-size: 13px;
+      font-weight: 700;
+      min-width: 16px;
+      text-align: center;
+    }
+
+    .cart-bar {
+      position: fixed;
+      bottom: 10px;
+      left: 12px;
+      right: 12px;
+      background: rgba(14, 26, 19, 0.96);
+      border: 1.5px solid var(--gold);
+      border-radius: 16px;
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
+      z-index: 100;
+    }
+
+    .cart-bar.hidden {
+      display: none;
+    }
+
+    .btn-checkout {
+      background: var(--gold);
+      color: #160e05;
+      border: none;
+      border-radius: 11px;
+      padding: 11px 16px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+  </style>
 </head>
-<body style="background:#111; color:#fff; font-family:sans-serif; text-align:center; padding:50px;">
-  <h1>Bienvenue sur mon site</h1>
-  <p>Mon site est en ligne.</p>
+<body>
+
+  <header class="hero">
+    <img
+      src="banner.png"
+      alt="BONVIEU59"
+      class="hero-img"
+      onerror="this.style.display='none'"
+    />
+    <div class="hero-overlay">
+      <div class="brand-title">BONVIEU59</div>
+      <div class="brand-sub">Catalogue & commande directe sur Telegram</div>
+    </div>
+  </header>
+
+  <div class="section-label">Filtres</div>
+  <div class="tabs" id="tabs"></div>
+
+  <div class="grid" id="catalog"></div>
+
+  <div class="cart-bar hidden" id="cartBar">
+    <div>
+      <div style="font-size:12px;color:var(--muted)" id="cartCount">0 article</div>
+      <div style="font-size:18px;font-weight:800;color:var(--gold)" id="cartTotal">0,00 €</div>
+    </div>
+    <button class="btn-checkout" onclick="sendOrder()">Envoyer le panier</button>
+  </div>
+
+  <script>
+    const tg = window.Telegram.WebApp;
+    tg.expand();
+
+    const TON_PSEUDO_TELEGRAM = "bonvieu59";
+
+    // ⬇️ MODIFIE TES PRODUITS ICI (cat = filtre)
+    const PRODUITS = [
+      { id: 1, cat: "Sélection", nom: "Produit 1", desc: "Format classique", prix: 15.00, emoji: "🌿" },
+      { id: 2, cat: "Sélection", nom: "Produit 2", desc: "Édition spéciale", prix: 25.00, emoji: "☀️" },
+      { id: 3, cat: "Packs", nom: "Pack Découverte", desc: "Assortiment complet", prix: 40.00, emoji: "🏕️" },
+      { id: 4, cat: "Extras", nom: "Accessoire", desc: "Prêt à l'emploi", prix: 10.00, emoji: "⚡" }
+    ];
+
+    let activeCat = "Tout";
+    let cart = {};
+
+    function renderTabs() {
+      const cats = ["Tout", ...new Set(PRODUITS.map(p => p.cat))];
+      document.getElementById("tabs").innerHTML = cats.map(c =>
+        `<button class="tab ${c === activeCat ? 'active' : ''}" onclick="setCat('${c}')">${c}</button>`
+      ).join("");
+    }
+
+    function setCat(cat) {
+      activeCat = cat;
+      renderTabs();
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const list = activeCat === "Tout" ? PRODUITS : PRODUITS.filter(p => p.cat === activeCat);
+      document.getElementById("catalog").innerHTML = list.map(p => {
+        const qty = cart[p.id] || 0;
+        const action = qty === 0
+          ? `<button class="btn-add" onclick="updateQty(${p.id}, 1)">+ Ajouter</button>`
+          : `<div class="qty-controls">
+               <button class="qty-btn" onclick="updateQty(${p.id}, -1)">-</button>
+               <span class="qty-val">${qty}</span>
+               <button class="qty-btn" onclick="updateQty(${p.id}, 1)">+</button>
+             </div>`;
+        return `
+          <div class="card">
+            <div>
+              <div class="card-thumb">${p.emoji}</div>
+              <div class="card-cat">${p.cat}</div>
+              <h3>${p.nom}</h3>
+              <p>${p.desc}</p>
+            </div>
+            <div class="card-footer">
+              <span class="price">${p.prix.toFixed(2).replace('.', ',')} €</span>
+              ${action}
+            </div>
+          </div>`;
+      }).join("");
+    }
+
+    function updateQty(id, delta) {
+      cart[id] = (cart[id] || 0) + delta;
+      if (cart[id] <= 0) delete cart[id];
+      renderCatalog();
+      renderCart();
+    }
+
+    function renderCart() {
+      let count = 0, total = 0;
+      for (const [id, qty] of Object.entries(cart)) {
+        const prod = PRODUITS.find(p => p.id == id);
+        if (prod) { count += qty; total += prod.prix * qty; }
+      }
+      const bar = document.getElementById("cartBar");
+      if (count === 0) {
+        bar.classList.add("hidden");
+      } else {
+        bar.classList.remove("hidden");
+        document.getElementById("cartCount").textContent = `${count} article${count > 1 ? 's' : ''}`;
+        document.getElementById("cartTotal").textContent = `${total.toFixed(2).replace('.', ',')} €`;
+      }
+    }
+
+    function sendOrder() {
+      let lignes = ["🌿 *Commande BONVIEU59 :*\n"];
+      let total = 0;
+      for (const [id, qty] of Object.entries(cart)) {
+        const prod = PRODUITS.find(p => p.id == id);
+        if (prod) {
+          const sousTotal = prod.prix * qty;
+          total += sousTotal;
+          lignes.push(`• ${qty}x ${prod.nom} — ${sousTotal.toFixed(2).replace('.', ',')} €`);
+        }
+      }
+      lignes.push(`\n💰 *Total : ${total.toFixed(2).replace('.', ',')} €*`);
+
+      const user = tg.initDataUnsafe?.user;
+      if (user) {
+        lignes.push(`👤 Client : ${user.first_name} ${user.username ? '(@' + user.username + ')' : ''}`);
+      }
+
+      const texteEncode = encodeURIComponent(lignes.join("\n"));
+      const urlTelegram = `https://t.me/${TON_PSEUDO_TELEGRAM}?text=${texteEncode}`;
+      tg.openTelegramLink(urlTelegram);
+    }
+
+    renderTabs();
+    renderCatalog();
+  </script>
 </body>
 </html>
+
